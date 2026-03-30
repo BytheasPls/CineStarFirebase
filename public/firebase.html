@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script type="module">
+        //Crea una istancia de la aplicacion de su proyecto firebase - firestore
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        //Importa los modulos que usar´+a para el proeyecto
+        import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+        //Pasa el objeto de configuracion para poder conectarse a su proyecto en especifico de firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAkRYxq22EHu4mz5eANYhFS84qfvduJaRc",
+            authDomain: "leocinestar-b98f1.firebaseapp.com",
+            projectId: "leocinestar-b98f1",
+            storageBucket: "leocinestar-b98f1.firebasestorage.app",
+            messagingSenderId: "951242848207",
+            appId: "1:951242848207:web:0aa4f8e2aaf4d78ef884ba"
+        };
+
+        // Inicializa Firebase en la constante APP
+        const app = initializeApp(firebaseConfig);
+
+        //Atrapa el servicio firestore en la constante db, usando la importacion creada con le modulo getFirestore
+        //Pasandole la inicializacion de firebase que se almacenaba en app.
+        const db = getFirestore(app);
+
+
+
+        const setPeliculas = async () => {
+            const data = await fetch(`http://localhost/cinestar/peliculas`);
+            const peliculas = await data.json()
+
+            peliculas.data.forEach(pelicula => {
+                addDoc(collection(db, 'peliculas'), pelicula)
+            })
+        }
+
+
+
+
+        const setCines = async () => {
+            const data = await fetch(`http://localhost/cinestar/cines`);
+            const cines = await data.json()
+
+            cines.data.forEach(async cine => {
+                const peliculas = await fetch(`http://localhost/cinestar/cines/${cine.id}/peliculas`);
+                cine.peliculas = (await peliculas.json()).data
+
+                const tarifas = await fetch(`http://localhost/cinestar/cines/${cine.id}/tarifas`);
+                cine.tarifas = (await tarifas.json()).data
+                addDoc(collection(db, 'cines'), cine)
+            })
+
+        }
+
+        setPeliculas()
+        setCines()
+    </script>
+
+</body>
+
+</html>
